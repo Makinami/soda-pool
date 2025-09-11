@@ -1651,7 +1651,7 @@ dependencies = [
 
 [[package]]
 name = "soda-pool"
-version = "0.0.3"
+version = "0.0.4"
 dependencies = [
  "async-trait",
  "chrono",
@@ -1668,7 +1668,7 @@ dependencies = [
 
 [[package]]
 name = "soda-pool-build"
-version = "0.0.3"
+version = "0.0.4"
 dependencies = [
  "prettyplease",
  "proc-macro2",
