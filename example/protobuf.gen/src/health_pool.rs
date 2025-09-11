@@ -2,6 +2,13 @@
 #![allow(clippy::unit_arg, clippy::clone_on_copy)]
 use super::health::*;
 pub mod health_client {
+    #![allow(
+        unused_variables,
+        dead_code,
+        missing_docs,
+        clippy::wildcard_imports,
+        clippy::let_unit_value,
+    )]
     use super::super::health::health_client::*;
     #[derive(Clone)]
     pub struct HealthClientPool {
@@ -84,6 +91,13 @@ pub mod health_client {
     }
 }
 pub mod echo_client {
+    #![allow(
+        unused_variables,
+        dead_code,
+        missing_docs,
+        clippy::wildcard_imports,
+        clippy::let_unit_value,
+    )]
     use super::super::health::echo_client::*;
     #[derive(Clone)]
     pub struct EchoClientPool {

@@ -33,8 +33,16 @@ impl GrpcClientModule {
             .iter()
             .map(GrpcClientImpl::generate_pooled_version);
 
+        // allows here match what tonic-prost-build generates
         quote! {
             pub mod #module_name {
+                #![allow(
+                    unused_variables,
+                    dead_code,
+                    missing_docs,
+                    clippy::wildcard_imports,
+                    clippy::let_unit_value,
+                )]
                 use super::super::#original_file_module::#module_name::*;
 
                 #(#clients)*
