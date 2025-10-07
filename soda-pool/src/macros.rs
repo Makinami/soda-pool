@@ -98,7 +98,6 @@ macro_rules! define_method {
                                 }
                                 $crate::RetryTime::After(duration) => {
                                     // Wait for the specified duration before retrying.
-                                    // todo-interface: Don't require client to have tokio dependency.
                                     $crate::deps::sleep(duration).await;
                                 }
                             }

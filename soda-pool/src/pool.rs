@@ -40,7 +40,6 @@ impl ManagedChannelPoolBuilder {
     ///
     /// Set how often the resulting pool will check the DNS for new IP
     /// addresses. Default is 5 seconds.
-    #[must_use]
     pub fn dns_interval(&mut self, dns_interval: impl Into<Duration>) -> &mut Self {
         self.dns_interval = dns_interval.into();
         self
@@ -51,8 +50,15 @@ impl ManagedChannelPoolBuilder {
     /// This function will create a new channel pool from the given endpoint
     /// template and settings. This includes starting channel pool's background
     /// tasks.
+    ///
+    /// # Warning about runtime
+    ///
+    /// Although this function is not `async`, it must be called from within
+    /// a Tokio runtime context. This is because the function starts background
+    /// tasks using `tokio::spawn`. If there is no Tokio runtime context, the
+    /// function will panic.
     #[must_use]
-    pub fn build(self) -> ManagedChannelPool {
+    pub fn build(&self) -> ManagedChannelPool {
         let ready_clients = Arc::new(ReadyChannels::default());
         let broken_endpoints = Arc::new(BrokenEndpoints::default());
 
@@ -61,9 +67,11 @@ impl ManagedChannelPoolBuilder {
             let ready_clients = ready_clients.clone();
             let broken_endpoints = broken_endpoints.clone();
             let endpoint = self.endpoint.clone();
+            let dns_interval = self.dns_interval;
 
+            // tonic is already using tokio runtime, so we also use it here.)
             tokio::spawn(async move {
-                let mut interval = interval(self.dns_interval);
+                let mut interval = interval(dns_interval);
                 loop {
                     check_dns(&endpoint, &ready_clients, &broken_endpoints).await;
 
@@ -93,13 +101,31 @@ impl ManagedChannelPoolBuilder {
         };
 
         ManagedChannelPool {
-            template: Arc::new(self.endpoint),
+            template: Arc::new(self.endpoint.clone()),
             ready_clients,
             broken_endpoints,
             _dns_lookup_task: Arc::new(dns_lookup_task.into()),
             _doctor_task: Arc::new(doctor_task.into()),
         }
     }
+}
+
+fn single_line(template: EndpointTemplate) -> ManagedChannelPool {
+    ManagedChannelPoolBuilder::new(template)
+        .dns_interval(Duration::from_secs(5))
+        .build()
+}
+
+fn separate_lines(template: EndpointTemplate) -> ManagedChannelPool {
+    let mut builder = ManagedChannelPoolBuilder::new(template);
+    builder.dns_interval(Duration::from_secs(5));
+    builder.build()
+}
+
+fn reassign(template: EndpointTemplate) -> ManagedChannelPool {
+    let mut builder = ManagedChannelPoolBuilder::new(template);
+    let builder = builder.dns_interval(Duration::from_secs(5));
+    builder.build()
 }
 
 async fn check_dns(
